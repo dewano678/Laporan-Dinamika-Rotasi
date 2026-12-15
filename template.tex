@@ -1,0 +1,613 @@
+%=================================================================
+% Naskah Laporan Tugas Besar Fisika Terapan - Dinamika Rotasi
+% Template Resmi: MDPI Article Template (Overleaf)
+% Cara Penggunaan di Overleaf:
+% 1. Buka MDPI Article Template di Overleaf (https://www.overleaf.com/latex/templates/mdpi-article-template/fcpwsspfzsph)
+% 2. Ganti seluruh isi berkas `template.tex` dengan kode ini.
+% 3. Unggah berkas: `logo_its.png`, `fig_rotasi_30kg.jpg`, `fig_rotasi_35kg.jpg`,
+%    `fig_rotasi_50kg.jpg`, dan `fig_beban_massa.jpg` ke direktori utama (root) Overleaf, lalu klik Recompile.
+%=================================================================
+\documentclass[journal,article,submit,moreauthors]{Definitions/mdpi}
+
+%=================================================================
+% Metadata Internal MDPI (Sesuai Versi Terbaru November 2026)
+%=================================================================
+\firstpage{1}
+\makeatletter
+\setcounter{page}{\@firstpage}
+\makeatother
+\pubvolume{1}
+\issuenum{1}
+\articlenumber{0}
+\pubyear{2026}
+\copyrightyear{2026}
+\datereceived{10 Desember 2026}
+\daterevised{13 Desember 2026}
+\dateaccepted{15 Desember 2026}
+\datepublished{15 Desember 2026}
+
+% Paket tambahan untuk diagram benda bebas (FBD) dan grafik vektor terverifikasi
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,patterns,calc}
+
+% Penyesuaian label gambar dan tabel ke Bahasa Indonesia
+\AtBeginDocument{%
+  \renewcommand{\figurename}{Gambar}%
+  \renewcommand{\tablename}{Tabel}%
+}
+
+%=================================================================
+% Judul, Penulis, dan Afiliasi
+%=================================================================
+\Title{Analisis Pengaruh Variasi Massa Pintu Kayu terhadap Kinematika Gerak Rotasi dan Distribusi Gaya Reaksi pada Tumpuan Dua Engsel Berbasis Simulasi Python}
+
+\Author{Muhammad Rojabi Dewano \textsuperscript{1,}* dan Syawizanur Akbar \textsuperscript{1}}
+
+\AuthorNames{Muhammad Rojabi Dewano and Syawizanur Akbar}
+
+\address[1]{%
+\textsuperscript{1} \quad Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember (ITS), Kampus ITS Sukolilo, Surabaya 60111, Indonesia; 2042261008@student.its.ac.id (M.R.D., NRP 2042261008); 2042261018@student.its.ac.id (S.A., NRP 2042261018)}
+
+\corres{Korespondensi: 2042261008@student.its.ac.id (M.R.D.)}
+
+\secondnote{Tugas Besar Mata Kuliah Fisika Terapan --- Studi Kasus Dinamika Rotasi: Muhammad Rojabi Dewano (NRP 2042261008) dan Syawizanur Akbar (NRP 2042261018) berkontribusi setara dalam penelitian ini.}
+
+%=================================================================
+% Abstrak Terstruktur (Tanpa Subjudul, <= 200 Kata Sesuai Pedoman MDPI)
+%=================================================================
+\abstract{%
+Kegagalan struktural berupa kemiringan daun pintu (\textit{door sagging}), keausan pin bantalan, dan tercabutnya sekrup engsel atas pada pintu kayu solid umumnya dipicu oleh pemilihan konfigurasi engsel yang tidak memperhitungkan momen guling gravitasi serta inersia rotasi daun pintu. Penelitian ini bertujuan memodelkan dan mengkuantifikasi pengaruh variasi massa pintu kayu serta jarak vertikal antar-engsel terhadap respon kinematika bukaan sudut dan distribusi gaya reaksi pada sistem tumpuan dua engsel. Model fisika diturunkan dari Hukum II Newton gerak rotasi benda tegar ($\sum \tau_z = I_z \alpha$) dengan Teorema Sumbu Sejajar ($I_z = \frac{1}{3}mb^2$) serta persamaan kesetimbangan gaya dan momen tiga dimensi pada tumpuan engsel, kemudian diselesaikan secara numerik menggunakan Python. Verifikasi terhadap solusi analitik eksak persamaan diferensial orde satu membuktikan konvergensi numerik skema Euler orde satu $O(\Delta t)$ dengan galat kecepatan sudut $0{,}0116\%$ pada $\Delta t = 0{,}010\text{ s}$. Hasil eksperimen numerik pada lebar pintu $0{,}80\text{ m}$ dan gaya dorong $20{,}0\text{ N}$ berdurasi $1{,}00\text{ s}$ menunjukkan bahwa kenaikan massa dari $30\text{ kg}$, $35\text{ kg}$, hingga $50\text{ kg}$ menurunkan percepatan sudut awal dari $2{,}46\text{ rad/s}^2$ menjadi $2{,}11\text{ rad/s}^2$ dan $1{,}48\text{ rad/s}^2$, memperlambat waktu bukaan penuh $90^\circ$ dari $1{,}14\text{ s}$ menjadi $1{,}58\text{ s}$, serta meningkatkan resultan beban per engsel secara linier ($5{,}559\text{ N/kg}$) dari $166{,}77\text{ N}$ menjadi $277{,}95\text{ N}$ pada jarak engsel $1{,}50\text{ m}$. Pelebaran jarak engsel hingga $1{,}80\text{ m}$ berhasil memangkas gaya cabut horizontal sekrup sebesar $16{,}7\%$ dibandingkan jarak acuan dan $44{,}4\%$ dibandingkan jarak sempit $1{,}00\text{ m}$.}
+
+\keyword{dinamika rotasi; momen inersia; beban engsel pintu; kesetimbangan momen; pintu kayu; simulasi Python; sel beban regangan; enkoder putar}
+
+\begin{document}
+
+%=================================================================
+% Pemasangan Logo Kampus ITS pada Header Halaman Pertama
+%=================================================================
+\noindent\begin{tikzpicture}[remember picture, overlay]
+  % Menutup kotak logo placeholder bawaan template di kanan atas
+  \fill[white] ([xshift=-4.3cm,yshift=-0.75cm]current page.north east) rectangle ([xshift=-1.0cm,yshift=-2.72cm]current page.north east);
+  % Memasang Logo Kampus ITS di kanan atas
+  \node[anchor=east] at ([xshift=-1.30cm,yshift=-1.78cm]current page.north east) {%
+    \IfFileExists{logo_its.png}{%
+      \includegraphics[height=1.55cm]{logo_its.png}%
+    }{%
+      \fbox{\parbox[c][1.2cm][c]{1.2cm}{\centering\scriptsize\textbf{LOGO}\\\textbf{ITS}}}%
+    }%
+  };
+  % Identitas Resmi Institusi di kiri atas sejajar logo
+  \node[anchor=west, align=left] at ([xshift=1.30cm,yshift=-1.85cm]current page.north west) {%
+    {\normalsize\bfseries\color{blue!70!black} INSTITUT TEKNOLOGI SEPULUH NOPEMBER (ITS)}\\[2pt]
+    {\scriptsize\bfseries Departemen Teknik Instrumentasi $\bullet$ Fakultas Vokasi $\bullet$ Laporan Studi Kasus Fisika Terapan}%
+  };
+\end{tikzpicture}\ignorespaces
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pendahuluan}
+
+Daun pintu bangunan arsitektural maupun pintu ruang kedap suara berbahan kayu solid merupakan contoh klasik sistem benda tegar yang berotasi terhadap sumbu tetap vertikal berupa poros pin engsel \cite{radhy2026,meriam2020}. Dalam rekayasa konstruksi gedung, peningkatan massa pintu---misalnya akibat penggantian pintu kayu lapis ringan ($15\text{--}25\text{ kg}$) menjadi pintu kayu jati solid atau pintu tahan api ($30\text{--}50\text{ kg}$)---sering dilakukan tanpa menghitung ulang kapasitas beban radial-aksial engsel maupun respons dinamik buka-tutupnya \cite{en1935}. Padahal, titik pusat massa daun pintu terletak sejauh setengah lebar pintu ($b/2$) dari garis sumbu putar kusen. Eksentrisitas pusat massa ini membangkitkan momen guling gravitasi yang secara terus-menerus menarik engsel atas keluar dari kusen (beban tarik sekrup) dan menekan engsel bawah ke arah kusen, sementara selama pintu didorong berputar, momen inersia menentukan kecepatan sudut benturan ketika pintu mencapai batas bukaan $90^\circ$ \cite{zhou2012,halliday2018}.
+
+Penelitian berbasis metode elemen hingga (\textit{Finite Element Analysis}, FEA) oleh Zhou dkk.~\cite{zhou2012} pada struktur pintu kayu membuktikan bahwa konsentrasi tegangan von Mises tertinggi tidak terjadi di bagian tengah panel pintu, melainkan terlokalisasi tajam di sekitar pelat tumpuan sekrup engsel, serta sangat bergantung pada rasio jarak pemasangan antar-engsel. Di sisi lain, standar perangkat keras bangunan Eropa BS EN 1935 menetapkan klasifikasi ketahanan engsel sumbu tunggal berdasarkan batas massa pintu dan uji siklus beban dinamik \cite{en1935}. Oleh karena itu, pemodelan terpadu yang menghubungkan \textbf{dinamika rotasi} pada bidang horisontal dengan \textbf{distribusi gaya reaksi tumpuan engsel} pada bidang vertikal sangat diperlukan sebagai dasar perancangan mekanis sekaligus pengembangan instrumen uji ketahanan engsel otomatis \cite{radhy2026,morris2021}.
+
+Berdasarkan latar belakang tersebut, studi kasus ini menjawab tiga pertanyaan penelitian yang terukur secara kuantitatif:
+\begin{enumerate}
+    \item Bagaimana pengaruh peningkatan massa pintu kayu pada tiga skenario uji utama---$m \in \{30{,}0;\, 35{,}0;\, 50{,}0\}\text{ kg}$---terhadap momen inersia tepi ($I_z$), percepatan sudut awal $\alpha(0^+)$, kecepatan sudut puncak $\omega_{\text{maks}}$, dan waktu pencapaian sudut bukaan penuh $\theta_{\text{maks}} = 90{,}0^\circ$ ketika diberi gaya dorong $F_d = 20{,}0\text{ N}$ selama $1{,}00\text{ s}$?
+    \item Seberapa besar gradien kenaikan komponen gaya reaksi vertikal ($F_y$), komponen reaksi horizontal akibat momen guling ($F_x$), dan resultan gaya per engsel ($R$) pada rentang massa $5\text{--}50\text{ kg}$, serta bagaimana pengaruh variasi jarak vertikal antar-engsel $h_e \in \{1{,}00;\, 1{,}50;\, 1{,}80\}\text{ m}$ dalam menekan gaya cabut sekrup engsel atas?
+    \item Bagaimana pemilihan sensor, arsitektur rantai pengukuran, resolusi sinyal, serta batas penerapan sistem instrumentasi untuk mengukur gaya reaksi bi-aksial dan kinematika sudut pintu secara langsung?
+\end{enumerate}
+
+Seluruh parameter fisis dan geometri yang digunakan dalam pemodelan dilacak asal rujukannya pada Tabel~\ref{tab:parameter_pintu}.
+
+\begin{table}[H]
+\caption{Pelacakan parameter fisis, nilai operasional, satuan SI, dan sumber rujukan model dinamika rotasi dan beban engsel pintu.\label{tab:parameter_pintu}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{lCCCl}
+\toprule
+\textbf{Parameter Fisis} & \textbf{Simbol} & \textbf{Nilai} & \textbf{Satuan SI} & \textbf{Asal / Sumber Rujukan} \\
+\midrule
+Massa pintu kayu uji dinamik & $m$ & $30{,}0;\, 35{,}0;\, 50{,}0$ & $\text{kg}$ & Kelas massa pintu kayu solid \& kelas uji BS EN 1935 \cite{en1935} \\
+Rentang sapuan parametrik massa & $m_{\text{sapuan}}$ & $5{,}0\text{--}50{,}0$ & $\text{kg}$ & Variasi pintu ringan hingga pintu kayu solid tebal \cite{zhou2012,en1935} \\
+Lebar daun pintu & $b$ & $0{,}80$ & $\text{m}$ & Lebar standar daun pintu tunggal bangunan ($80\text{ cm}$) \cite{en1935} \\
+Jarak pusat massa dari sumbu putar & $r_{\text{pm}}$ & $0{,}40$ & $\text{m}$ & Geometri benda homogen simetris ($r_{\text{pm}} = b/2$) \cite{radhy2026} \\
+Jarak vertikal antar-engsel & $h_e$ & $1{,}50$ & $\text{m}$ & Acuan standar dua engsel (variasi uji $1{,}00;\, 1{,}50;\, 1{,}80\text{ m}$) \cite{zhou2012,en1935} \\
+Gaya dorong bukaan pintu & $F_d$ & $20{,}0$ & $\text{N}$ & Gaya dorong tangan normal tegak lurus di tepi bebas ($r = b$) \cite{en1935} \\
+Durasi pemberian gaya dorong & $t_d$ & $1{,}00$ & $\text{s}$ & Impuls dorongan awal operator sebelum pintu meluncur bebas \\
+Torsi gesek bantalan pin engsel & $\tau_f$ & $0{,}25$ & $\text{N}\cdot\text{m}$ & Batas torsi gesek engsel berpelumas (BS EN 1935: $< 2\text{--}4\text{ N}\cdot\text{m}$) \cite{en1935} \\
+Koefisien redaman viskos rotasi & $c$ & $0{,}15$ & $\text{N}\cdot\text{m}\cdot\text{s/rad}$ & Redaman aerodinamis daun pintu \& pelumas engsel \cite{meriam2020} \\
+Batas sudut bukaan maksimum & $\theta_{\text{maks}}$ & $90{,}0^\circ$ ($\pi/2$) & $\text{rad}$ & Penahan bukaan tegak lurus dinding (\textit{door stopper}) \\
+Percepatan gravitasi bumi & $g$ & $9{,}81$ & $\text{m/s}^2$ & Konstanta gravitasi standar \cite{halliday2018} \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Bahan dan Metode}
+
+\subsection{Diagram Benda Bebas, Sistem Koordinat, dan Asumsi Pemodelan}
+
+Untuk memisahkan dengan jelas antara gerak rotasi daun pintu dan reaksi struktural pada kusen, sistem dianalisis menggunakan dua proyeksi bidang ortogonal sebagaimana digambarkan pada Gambar~\ref{fig:fbd_pintu}. Pada tampak atas bidang horisontal $(x, y)$ (Gambar~\ref{fig:fbd_pintu}a), sumbu-$z$ vertikal berimpit dengan garis pusat kedua pin engsel sebagai sumbu putar tetap, sudut posisi $\theta(t)$ diukur berlawanan arah jarum jam dari posisi tertutup ($\theta = 0^\circ$ sepanjang sumbu-$x$ positif) hingga penahan dinding ($\theta = 90^\circ$ sepanjang sumbu-$y$ positif), dan gaya dorong $\vec{F}_d$ bekerja selalu tegak lurus permukaan daun pintu pada lengan momen $r = b$. Pada tampak samping bidang vertikal $(\hat{e}_r, z)$ yang ikut berputar bersama bidang daun pintu (Gambar~\ref{fig:fbd_pintu}b), sumbu radial $\hat{e}_r$ mengarah dari sumbu engsel menuju tepi bebas pintu melewati pusat massa (PM).
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\begin{tikzpicture}[scale=0.95, >=Latex, font=\footnotesize]
+  % ================== PANEL (a): TAMPAK ATAS (BIDANG ROTASI HORISONTAL x-y) ==================
+  \begin{scope}[xshift=0cm]
+    \node[font=\footnotesize\bfseries] at (2.3, 4.3) {(a) Tampak Atas: Kinematika Rotasi Bidang $(x,y)$};
+    % Sumbu x dan y
+    \draw[->, dashed, gray!80!black] (-0.5, 0) -- (4.5, 0) node[right] {$x$ ($0^\circ$)};
+    \draw[->, dashed, gray!80!black] (0, -0.6) -- (0, 3.9) node[above] {$y$ ($90^\circ$)};
+
+    % Kusen / sumbu engsel
+    \draw[line width=4pt, gray!70!black] (0, -0.5) -- (0, 0.7);
+    \fill[black] (0,0) circle (3.2pt) node[below left] {Engsel ($z$)};
+
+    % Pintu kayu pada sudut theta = 32 derajat
+    \begin{scope}[rotate=32]
+      \fill[brown!65!orange, draw=black, thick] (0, -0.11) rectangle (3.6, 0.11);
+      % Pusat massa
+      \fill[red!80!black] (1.8, 0) circle (2.8pt) node[below right, font=\scriptsize] {PM ($b/2$)};
+      % Gaya dorong tegak lurus di ujung b
+      \draw[->, ultra thick, green!55!black] (3.6, 0.11) -- (3.6, 1.25) node[above, align=center] {$\vec{F}_d$\\($r = b$)};
+      % Dimensi lebar b
+      \draw[<->, thin] (0, -0.38) -- (3.6, -0.38) node[midway, below, sloped, font=\scriptsize] {$b = 0{,}80\text{ m}$};
+    \end{scope}
+
+    % Busur sudut theta dan arah omega, tau_gesek
+    \draw[->, thick, blue!80!black] (1.3, 0) arc (0:32:1.3) node[midway, right] {$\theta(t)$};
+    \draw[->, thick, purple!80!black] (0.55, 0.75) arc (54:135:0.68) node[above left, font=\scriptsize] {$\tau_f + c\omega$};
+    \draw[->, thick, blue!75!black] (2.2, 2.3) arc (46:78:3.15) node[midway, above right] {$\omega, \alpha$};
+  \end{scope}
+
+  % ================== PANEL (b): TAMPAK DEPAN-SAMPING (BIDANG VERTIKAL er-z) ==================
+  \begin{scope}[xshift=7.8cm]
+    \node[font=\footnotesize\bfseries] at (2.4, 4.3) {(b) Tampak Vertikal: Diagram Benda Bebas Engsel};
+    % Sumbu er dan z
+    \draw[->, thick] (-0.8, -0.4) -- (0.3, -0.4) node[right] {$\hat{e}_r$};
+    \draw[->, thick] (-0.8, -0.4) -- (-0.8, 0.7) node[above] {$z$};
+
+    % Kusen vertikal
+    \fill[pattern=north east lines, pattern color=gray!60] (-0.35, -0.2) rectangle (0, 3.8);
+    \draw[very thick] (0, -0.2) -- (0, 3.8);
+
+    % Daun pintu persegi panjang b x H
+    \fill[brown!30, draw=black, thick] (0.08, 0.0) rectangle (3.3, 3.6);
+
+    % Engsel Atas (z = 3.05) dan Engsel Bawah (z = 0.55)
+    \fill[darkgray, draw=black, thick] (-0.04, 2.85) rectangle (0.16, 3.25);
+    \fill[darkgray, draw=black, thick] (-0.04, 0.35) rectangle (0.16, 0.75);
+
+    % Pusat massa dan vektor berat W = mg
+    \fill[red!80!black] (1.69, 1.8) circle (3pt) node[above right, font=\scriptsize] {PM ($b/2$)};
+    \draw[->, ultra thick, red!80!black] (1.69, 1.8) -- (1.69, 0.55) node[below, font=\scriptsize\bfseries] {$W = mg$};
+    \draw[<->, thin] (0.08, 2.15) -- (1.69, 2.15) node[midway, above, font=\scriptsize] {$b/2 = 0{,}40\text{ m}$};
+
+    % Vektor gaya reaksi pada Engsel Atas
+    \draw[->, very thick, blue!80!black] (0.06, 3.05) -- (0.06, 3.85) node[above, font=\scriptsize] {$F_{y,\text{atas}}$};
+    \draw[->, very thick, orange!90!black] (0.06, 3.05) -- (-1.05, 3.05) node[left, font=\scriptsize] {$F_{x,\text{atas}}$ (Tarik)};
+
+    % Vektor gaya reaksi pada Engsel Bawah
+    \draw[->, very thick, blue!80!black] (0.06, 0.55) -- (0.06, 1.35) node[above right, font=\scriptsize] {$F_{y,\text{bawah}}$};
+    \draw[->, very thick, orange!90!black] (0.06, 0.55) -- (1.15, 0.55) node[right, font=\scriptsize] {$F_{x,\text{bawah}}$ (Tekan)};
+
+    % Jarak antar engsel h_e
+    \draw[<->, thick, black] (3.65, 0.55) -- (3.65, 3.05) node[midway, right, align=left, font=\scriptsize] {$h_e =$\\$1{,}50\text{ m}$};
+    \draw[dashed, gray] (0.16, 3.05) -- (3.7, 3.05);
+    \draw[dashed, gray] (0.16, 0.55) -- (3.7, 0.55);
+  \end{scope}
+\end{tikzpicture}
+\end{adjustwidth}
+\caption{Skema mekanika sistem pintu kayu dua engsel: (\textbf{a}) diagram kinematika rotasi bidang horisontal $(x,y)$ akibat gaya dorong $\vec{F}_d$ melawan torsi hambatan $\tau_f + c\omega$; (\textbf{b}) diagram benda bebas (\textit{Free Body Diagram}) pada bidang vertikal $(\hat{e}_r, z)$ yang memperlihatkan pembagian gaya geser vertikal ($F_y$) dan pasangan kopel horizontal ($F_x$) penahan momen guling berat pintu $W = mg$.\label{fig:fbd_pintu}}
+\end{figure}
+
+Model fisika dibangun berdasarkan lima asumsi yang dirumuskan secara eksplisit:
+\begin{enumerate}
+    \item Daun pintu merupakan \textbf{benda tegar pelat persegi panjang homogen} bermassa $m$ dan lebar $b$, dengan ketebalan $d \ll b$ ($d \approx 0{,}04\text{ m}$, sehingga rasio $(d/b)^2 = 0{,}0025$ dan sumbangan ketebalan terhadap momen inersia kurang dari $0{,}07\%$).
+    \item Sumbu putar kedua engsel bersifat \textbf{kolinear, kaku, dan tepat vertikal} sejajar vektor gravitasi $\vec{g} = -g\hat{k}$, sehingga gaya berat $\vec{W} = -mg\hat{k}$ tidak menghasilkan komponen torsi penggerak maupun pembalik di sepanjang sumbu-$z$ ($\tau_{g,z} = 0$).
+    \item Gaya dorong eksternal $\vec{F}_d$ senantiasa bekerja tegak lurus bidang daun pintu pada tepi bebas ($r = b$) selama selang waktu $0 \le t \le t_d$, kemudian dilepas ($F_d = 0$ untuk $t > t_d$) hingga pintu berhenti secara inelastis penuh ($\omega \to 0$) saat menyentuh penahan pada $\theta_{\text{maks}} = 90^\circ$.
+    \item Hambatan rotasi terdiri atas torsi gesek kering Coulomb konstan pada cincin bantalan engsel ($\tau_f$) yang bekerja berlawanan arah gerak ($\omega > 0$) serta torsi redaman viskos linier ($c\,\omega$) akibat hambatan udara pada penampang pintu.
+    \item Kedua engsel terpasang secara presisi dan simetris sehingga \textbf{beban aksial vertikal terbagi merata} ($F_{y,\text{atas}} = F_{y,\text{bawah}} = W/2$), sedangkan beban radial horisontal dianalisis pada kondisi kuasistatik utama dan diperiksa koreksi inersia dinamiknya pada tahap batas validasi.
+\end{enumerate}
+
+\subsection{Penurunan Persamaan Model, Konsistensi Satuan, dan Domain Keberlakuan}
+
+Momen inersia daun pintu homogen terhadap sumbu yang melewati pusat massanya sejajar sumbu-$z$ adalah $I_{\text{pm}} = \frac{1}{12} m b^2$ \cite{radhy2026,halliday2018}. Karena sumbu engsel berada di tepi pintu sejauh $r_{\text{pm}} = b/2$ dari pusat massa, penerapan \textbf{Teorema Sumbu Sejajar} menghasilkan momen inersia rotasi terhadap sumbu engsel $I_z$:
+\begin{equation}
+I_z = I_{\text{pm}} + m r_{\text{pm}}^2 = \frac{1}{12} m b^2 + m \left(\frac{b}{2}\right)^2 = \frac{1}{3} m b^2.
+\label{eq:inersia_pintu}
+\end{equation}
+
+Berdasarkan Hukum II Newton untuk gerak rotasi terhadap sumbu tetap $z$ ($\sum \tau_z = I_z \alpha$), persamaan diferensial gerak pintu selama berputar ($\omega \ge 0$, $0 \le \theta < \pi/2$) ditulis sebagai:
+\begin{equation}
+I_z \frac{d^2\theta}{dt^2} + c \frac{d\theta}{dt} = \tau_d(t) - \tau_f, \qquad \text{dengan} \quad \tau_d(t) =
+\begin{cases}
+F_d \, b, & 0 \le t \le t_d, \\
+0, & t > t_d.
+\end{cases}
+\label{eq:ode_rotasi}
+\end{equation}
+Dengan mensubstitusikan $\omega = d\theta/dt$ dan $\alpha = d\omega/dt$, Persamaan~\eqref{eq:ode_rotasi} pada fase dorong ($0 \le t \le t_d$) merupakan persamaan diferensial biasa linier orde satu terhadap $\omega(t)$ dengan torsi efektif awal $\tau_0 = F_d b - \tau_f$. Integrasi analitik eksak dengan syarat awal diam $\theta(0) = 0$ dan $\omega(0) = 0$ menghasilkan pembanding analitik:
+\begin{equation}
+\omega(t) = \frac{\tau_0}{c}\left(1 - e^{-c t / I_z}\right), \qquad \theta(t) = \frac{\tau_0}{c}\left[t - \frac{I_z}{c}\left(1 - e^{-c t / I_z}\right)\right], \qquad (0 \le t \le t_d).
+\label{eq:solusi_eksak}
+\end{equation}
+Pada saat gaya dorong dilepas ($t > t_d$), pintu mengalami perlambatan sudut sebesar $\alpha(t) = -(\tau_f + c\,\omega(t))/I_z < 0$ hingga mencapai batas stopper $\theta = \pi/2\text{ rad}$ ($90{,}0^\circ$).
+
+Selanjutnya, analisis gaya reaksi pada tumpuan dua engsel diturunkan dari syarat kesetimbangan statik benda tegar pada bidang vertikal $(\hat{e}_r, z)$ \cite{meriam2020}. Kesetimbangan gaya vertikal ($\sum F_z = 0$) dengan asumsi pembagian beban aksial simetris memberikan komponen vertikal per engsel (dinotasikan sebagai $F_y$ mengikuti konvensi grafik bidang vertikal):
+\begin{equation}
+F_{y,\text{atas}} + F_{y,\text{bawah}} - m g = 0 \quad \Longrightarrow \quad F_y = F_{y,\text{atas}} = F_{y,\text{bawah}} = \frac{m g}{2}.
+\label{eq:gaya_vertikal}
+\end{equation}
+Momen guling akibat berat pintu yang bekerja di pusat massa terhadap titik tumpu engsel bawah ($\sum M_{\text{bawah}} = 0$) harus diimbangi oleh gaya reaksi horizontal tarik $F_{x,\text{atas}}$ pada lengan vertikal $h_e$:
+\begin{equation}
+F_{x,\text{atas}} \cdot h_e - (m g)\left(\frac{b}{2}\right) = 0 \quad \Longrightarrow \quad F_{x,\text{atas}} = \frac{m g b}{2 h_e}.
+\label{eq:gaya_horizontal}
+\end{equation}
+Dari syarat kesetimbangan gaya radial horisontal ($\sum F_r = F_{x,\text{bawah}} - F_{x,\text{atas}} = 0$), diperoleh besar gaya tekan pada engsel bawah yang sama besar namun berlawanan arah, yakni $F_x = |F_{x,\text{atas}}| = |F_{x,\text{bawah}}| = \frac{m g b}{2 h_e}$. Dengan demikian, besar \textbf{resultan gaya reaksi model per engsel} $R$ adalah:
+\begin{equation}
+R = \sqrt{F_x^2 + F_y^2} = m g \sqrt{\frac{1}{4} + \left(\frac{b}{2 h_e}\right)^2}.
+\label{eq:resultan_engsel}
+\end{equation}
+
+Pemeriksaan dimensi satuan SI memastikan konsistensi seluruh persamaan: $[I_z] = \text{kg}\cdot\text{m}^2$; $[\alpha] = [\tau]/[I_z] = (\text{N}\cdot\text{m})/(\text{kg}\cdot\text{m}^2) = \text{s}^{-2} \equiv \text{rad/s}^2$; serta $[R] = (\text{kg})(\text{m}\cdot\text{s}^{-2})\sqrt{1 + (\text{m}/\text{m})^2} = \text{N}$. Adapun \textbf{domain keberlakuan} Persamaan~\eqref{eq:resultan_engsel} mencakup kondisi statik dan rotasi kecepatan sudut moderat ($\omega \lesssim 2{,}5\text{ rad/s}$). Apabila pintu berputar sangat cepat, gerak melingkar pusat massa membangkitkan gaya reaksi inersia horisontal tambahan sebesar $F_{r,\text{din}} = m \omega^2 (b/2)$ (arah radial sentripetal) dan $F_{\theta,\text{din}} = m \alpha (b/2) - F_d$ (arah tangensial), yang dibahas secara kuantitatif pada Subbagian~\ref{subsec:verifikasi_rotasi}. Selain itu, pembagian merata $F_y = mg/2$ berlaku selama kedua engsel terpasang tanpa celah aksial (\textit{preload} seragam); ketidaksejajaran pemasangan membuat arah aksial bersifat statis tak-tentu sehingga satu engsel dapat memikul hingga $100\%$ beban vertikal $mg$.
+
+\subsection{Implementasi Komputasi Python dan Keterulangan Hasil}
+
+Seluruh perhitungan model disusun secara terstruktur dalam berkas Python \texttt{simulasi\_rotasi\_engsel\_pintu.py}. Parameter geometri, massa, gaya dorong, redaman, dan langkah waktu integrasi disimpan secara terpusat di dalam kelas \texttt{@dataclass ParameterPintu} sehingga pengguna dapat mengubah skenario uji tanpa menyentuh logika solver. Program terdiri atas lima fungsi modular:
+\begin{itemize}
+    \item \texttt{momen\_inersia\_tepi(massa, lebar)}: menghitung $I_z = \frac{1}{3}mb^2$ sesuai Persamaan~\eqref{eq:inersia_pintu}.
+    \item \texttt{hitung\_beban\_engsel(massa, param, jarak\_engsel)}: mengevaluasi komponen gaya vertikal $F_y$, horizontal $F_x$, dan resultan $R$ berdasarkan Persamaan~\eqref{eq:gaya_vertikal}--\eqref{eq:resultan_engsel}.
+    \item \texttt{solusi\_analitik\_fase\_dorong(massa, waktu, param)}: mengevaluasi rumus eksak Persamaan~\eqref{eq:solusi_eksak} sebagai tolok ukur verifikasi numerik.
+    \item \texttt{simulasi\_dinamika\_rotasi(massa, param, dt)}: mengintegrasikan Persamaan~\eqref{eq:ode_rotasi} sepanjang domain waktu $0 \le t \le 5{,}0\text{ s}$ dengan deteksi batas penahan sudut $\theta_{\text{maks}} = 90{,}0^\circ$.
+    \item \texttt{uji\_konvergensi\_langkah\_waktu()} dan \texttt{ekspor\_hasil\_dan\_grafik()}: melakukan analisis galat diskritisasi $\Delta t$ serta menyimpan tabel \texttt{.csv} dan grafik \texttt{.png} secara otomatis.
+\end{itemize}
+Rincian prosedur eksekusi ulang tersedia pada Lampiran~\ref{app:kode_rotasi}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Hasil}
+
+\subsection{Verifikasi Analitik, Konvergensi Langkah Waktu, dan Batas Validasi}\label{subsec:verifikasi_rotasi}
+
+Verifikasi analitik dilakukan dengan menghitung nilai teoritis secara manual pada geometri acuan ($b = 0{,}80\text{ m}$, $h_e = 1{,}50\text{ m}$, $F_d = 20{,}0\text{ N}$, $\tau_d = 16{,}00\text{ N}\cdot\text{m}$, $\tau_f = 0{,}25\text{ N}\cdot\text{m}$, $\tau_0 = 15{,}75\text{ N}\cdot\text{m}$, $c = 0{,}15\text{ N}\cdot\text{m}\cdot\text{s/rad}$) dan membandingkannya dengan hasil kode Python:
+\begin{itemize}
+    \item Untuk \textbf{$m = 30{,}0\text{ kg}$}: $I_z = \frac{1}{3}(30)(0{,}64) = 6{,}4000\text{ kg}\cdot\text{m}^2$; percepatan sudut awal $\alpha(0^+) = 15{,}75 / 6{,}40 = 2{,}4609\text{ rad/s}^2$; kecepatan sudut eksak pada akhir dorongan $t = 1{,}00\text{ s}$ adalah $\omega_{\text{eksak}}(1) = \frac{15{,}75}{0{,}15}(1 - e^{-0{,}15/6{,}40}) = 2{,}4323\text{ rad/s}$ dengan sudut $\theta_{\text{eksak}}(1) = 69{,}95^\circ$. Beban tumpuan per engsel adalah $F_y = 147{,}15\text{ N}$, $F_x = \frac{30(9{,}81)(0{,}40)}{1{,}50} = 78{,}48\text{ N}$, dan $R = \sqrt{78{,}48^2 + 147{,}15^2} = 166{,}77\text{ N}$. Seluruh angka ini cocok tepat dengan grafik simulasi maupun telemetri animasi 2D ($69{,}9^\circ$ dan $2{,}42\text{ rad/s}$ pada $t = 1{,}00\text{ s}$).
+    \item Untuk \textbf{$m = 35{,}0\text{ kg}$}: $I_z = 7{,}4667\text{ kg}\cdot\text{m}^2$; $\alpha(0^+) = 2{,}1094\text{ rad/s}^2$; $F_y = 171{,}68\text{ N}$; $F_x = 91{,}56\text{ N}$; dan $R = 194{,}57\text{ N}$.
+    \item Untuk \textbf{$m = 50{,}0\text{ kg}$}: $I_z = 10{,}6667\text{ kg}\cdot\text{m}^2$; $\alpha(0^+) = 1{,}4766\text{ rad/s}^2$; $F_y = 245{,}25\text{ N}$; $F_x = 130{,}80\text{ N}$; dan $R = 277{,}95\text{ N}$.
+\end{itemize}
+
+Uji konsistensi kasus batas (\textit{limiting-case checks}) juga terverifikasi: (i) ketika lebar pintu $b \to 0$ atau jarak antar-engsel $h_e \to \infty$, komponen momen guling lenyap ($F_x \to 0$) sehingga $R \to F_y = mg/2$; (ii) ketika gesekan dan redaman ditiadakan ($\tau_f = 0, c \to 0$), ekspansi deret Taylor Persamaan~\eqref{eq:solusi_eksak} mereduksi tepat ke kinematika rotasi dipercepat beraturan $\theta(t) = \frac{1}{2}(F_d b / I_z)t^2$. Tabel~\ref{tab:konvergensi_rotasi} menyajikan uji konvergensi langkah waktu $\Delta t$ skema integrasi Euler maju terhadap solusi analitik eksak Persamaan~\eqref{eq:solusi_eksak} pada $m = 30{,}0\text{ kg}$ dan $t = 1{,}00\text{ s}$.
+
+\begin{table}[H]
+\caption{Uji konvergensi langkah waktu ($\Delta t$) integrasi numerik terhadap solusi analitik eksak pada $m = 30{,}0\text{ kg}$ saat $t = 1{,}00\text{ s}$ ($\theta_{\text{eksak}} = 69{,}953^\circ$, $\omega_{\text{eksak}} = 2{,}4323\text{ rad/s}$).\label{tab:konvergensi_rotasi}}
+\begin{tabularx}{\textwidth}{CCCCC}
+\toprule
+\textbf{Langkah Waktu $\Delta t$ ($\text{s}$)} & \textbf{Sudut Numerik $\theta_{\text{num}}$ ($^\circ$)} & \textbf{Galat Relatif $\theta$ (\%)} & \textbf{Kecepatan Sudut $\omega_{\text{num}}$ ($\text{rad/s}$)} & \textbf{Galat Relatif $\omega$ (\%)} \\
+\midrule
+$0{,}100$ & $63{,}056$ & $9{,}860$ & $2{,}4351$ & $0{,}1160$ \\
+$0{,}050$ & $66{,}507$ & $4{,}926$ & $2{,}4337$ & $0{,}0580$ \\
+$0{,}010$ & $69{,}264$ & $0{,}985$ & $2{,}4326$ & $0{,}0116$ \\
+$0{,}001$ & $69{,}884$ & $0{,}098$ & $2{,}4324$ & $0{,}0012$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Tabel~\ref{tab:konvergensi_rotasi} menunjukkan bahwa pemotongan langkah waktu $\Delta t$ menjadi sepersepuluhnya ($0{,}100\text{ s} \to 0{,}010\text{ s} \to 0{,}001\text{ s}$) menurunkan galat posisi sudut maupun kecepatan sudut tepat sepuluh kali lipat ($9{,}860\% \to 0{,}985\% \to 0{,}098\%$), sesuai orde konvergensi teoretis Euler $O(\Delta t)$. Pada langkah waktu operasional simulasi $\Delta t = 0{,}010\text{ s}$, galat kecepatan sudut hanya sebesar $0{,}0116\%$ dan galat sudut di bawah $1\%$.
+
+Terkait \textbf{batas validasi model beban engsel kuasistatik}, evaluasi gaya inersia sentripetal maksimum saat pintu bergerak paling cepat ($\omega_{\text{maks}} = 2{,}43\text{ rad/s}$ pada $m = 30\text{ kg}$) menghasilkan tambahan tarikan radial total $F_{r,\text{din}} = m \omega_{\text{maks}}^2 (b/2) = 30(2{,}432)^2(0{,}40) = 71{,}0\text{ N}$ atau $35{,}5\text{ N}$ per engsel jika dibagi dua. Karena tarikan sentripetal bekerja searah gaya tarik $F_{x,\text{atas}}$ pada engsel atas, beban resultan puncak sesaat pada engsel atas dapat meningkat dari $166{,}77\text{ N}$ menjadi $\sqrt{(78{,}48 + 35{,}5)^2 + 147{,}15^2} = 186{,}2\text{ N}$ ($+11{,}6\%$). Menariknya, untuk pintu berat $m = 50\text{ kg}$, kecepatan sudut puncak turun menjadi $\omega_{\text{maks}} = 1{,}47\text{ rad/s}$ sehingga gaya sentripetal per engsel hanya $21{,}5\text{ N}$, yang menaikkan resultan engsel atas dari $277{,}95\text{ N}$ menjadi $288{,}0\text{ N}$ (simpangan hanya $+3{,}6\%$). Dengan demikian, model beban kuasistatik sangat valid ($> 96\%$ akurasi pada pintu berat), namun tidak lagi memadai apabila terjadi pembantingan pintu berkecepatan tinggi ($\omega > 5\text{ rad/s}$) atau benturan kaku pada penahan sudut $90^\circ$.
+
+\subsection{Eksperimen Numerik Multi-Parameter}
+
+Eksperimen numerik dilakukan dengan memvariasikan dua parameter independen secara terkontrol: (1) \textbf{massa daun pintu} $m \in \{30{,}0;\, 35{,}0;\, 50{,}0\}\text{ kg}$ (serta pemetaan penuh $5\text{--}50\text{ kg}$) dan (2) \textbf{jarak vertikal pemasangan antar-engsel} $h_e \in \{1{,}00;\, 1{,}50;\, 1{,}80\}\text{ m}$. Grafik profil waktu posisi sudut $\theta(t)$, kecepatan sudut $\omega(t)$, percepatan sudut $\alpha(t)$, dan diagram batang beban komponen engsel untuk massa $30\text{ kg}$, $35\text{ kg}$, dan $50\text{ kg}$ disajikan berturut-turut pada Gambar~\ref{fig:rotasi_30}, Gambar~\ref{fig:rotasi_35}, dan Gambar~\ref{fig:rotasi_50}, diikuti kurva linier beban engsel terhadap massa pintu pada Gambar~\ref{fig:beban_massa}.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\IfFileExists{fig_rotasi_30kg.jpg}{%
+  \includegraphics[width=0.95\fulllength]{fig_rotasi_30kg.jpg}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.9\fulllength}{\centering Unggah berkas \texttt{fig\_rotasi\_30kg.jpg} ke Overleaf}}%
+}
+\end{adjustwidth}
+\caption{Hasil simulasi dinamika rotasi dan distribusi beban dua engsel untuk \textbf{massa pintu $30\text{ kg}$} ($I_z = 6{,}40\text{ kg}\cdot\text{m}^2$, $h_e = 1{,}50\text{ m}$): pintu mencapai bukaan penuh $90^\circ$ pada $t = 1{,}14\text{ s}$ dengan kecepatan sudut puncak $2{,}43\text{ rad/s}$ dan beban resultan $166{,}77\text{ N}$ per engsel.\label{fig:rotasi_30}}
+\end{figure}
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\IfFileExists{fig_rotasi_35kg.jpg}{%
+  \includegraphics[width=0.95\fulllength]{fig_rotasi_35kg.jpg}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.9\fulllength}{\centering Unggah berkas \texttt{fig\_rotasi\_35kg.jpg} ke Overleaf}}%
+}
+\end{adjustwidth}
+\caption{Hasil simulasi dinamika rotasi dan distribusi beban dua engsel untuk \textbf{massa pintu $35\text{ kg}$} ($I_z = 7{,}47\text{ kg}\cdot\text{m}^2$, $h_e = 1{,}50\text{ m}$): waktu bukaan penuh melambat menjadi $t = 1{,}25\text{ s}$ dengan kecepatan sudut puncak $2{,}09\text{ rad/s}$ dan beban resultan meningkat menjadi $194{,}57\text{ N}$ per engsel.\label{fig:rotasi_35}}
+\end{figure}
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\IfFileExists{fig_rotasi_50kg.jpg}{%
+  \includegraphics[width=0.95\fulllength]{fig_rotasi_50kg.jpg}%
+}{%
+  \fbox{\parbox[c][5cm][c]{0.9\fulllength}{\centering Unggah berkas \texttt{fig\_rotasi\_50kg.jpg} ke Overleaf}}%
+}
+\end{adjustwidth}
+\caption{Hasil simulasi dinamika rotasi dan distribusi beban dua engsel untuk \textbf{massa pintu $50\text{ kg}$} ($I_z = 10{,}67\text{ kg}\cdot\text{m}^2$, $h_e = 1{,}50\text{ m}$): percepatan sudut awal turun ke $1{,}48\text{ rad/s}^2$, pintu baru mencapai $90^\circ$ pada $t = 1{,}58\text{ s}$, dan beban resultan mencapai $277{,}95\text{ N}$ per engsel.\label{fig:rotasi_50}}
+\end{figure}
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\IfFileExists{fig_beban_massa.jpg}{%
+  \includegraphics[width=0.92\fulllength]{fig_beban_massa.jpg}%
+}{%
+  \fbox{\parbox[c][4.8cm][c]{0.9\fulllength}{\centering Unggah berkas \texttt{fig\_beban\_massa.jpg} ke Overleaf}}%
+}
+\end{adjustwidth}
+\caption{Hubungan linier massa pintu kayu ($5\text{--}50\text{ kg}$) terhadap resultan gaya reaksi model per engsel pada jarak engsel acuan $h_e = 1{,}50\text{ m}$ dengan kemiringan konstan $R/m = 5{,}559\text{ N/kg}$.\label{fig:beban_massa}}
+\end{figure}
+
+Selanjutnya, perbandingan terkontrol lintasan sudut bukaan $\theta(t)$ untuk ketiga variasi massa serta efek variasi parameter kedua---yakni jarak vertikal antar-engsel $h_e \in \{1{,}00;\, 1{,}50;\, 1{,}80\}\text{ m}$---terhadap beban resultan engsel ditampilkan pada Gambar~\ref{fig:komparasi_multi_rotasi} dan dirangkum secara kuantitatif dalam Tabel~\ref{tab:hasil_eksperimen_rotasi}.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\begin{tikzpicture}
+  % Panel (a): Perbandingan Kurva Sudut Bukaan theta(t)
+  \begin{axis}[
+    name=plotRotA,
+    width=0.47\fulllength,
+    height=6.2cm,
+    title={\textbf{(a)} Perbandingan Respon Sudut Bukaan $\theta(t)$},
+    xlabel={Waktu $t$ ($\text{s}$)},
+    ylabel={Posisi sudut pintu $\theta$ (derajat)},
+    xmin=0, xmax=2.2,
+    ymin=0, ymax=98,
+    grid=both,
+    grid style={dashed, gray!30},
+    legend pos=south east,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize}
+  ]
+    \addplot[very thick, blue!80!black] coordinates {
+      (0,0) (0.2,2.8) (0.4,11.2) (0.6,25.2) (0.8,44.8) (1.0,69.95) (1.144,90.0) (2.2,90.0)
+    };
+    \addlegendentry{$m = 30\text{ kg}$ ($t_{90} = 1{,}14\text{ s}$)}
+
+    \addplot[very thick, orange!90!black] coordinates {
+      (0,0) (0.2,2.4) (0.4,9.6) (0.6,21.6) (0.8,38.4) (1.0,60.03) (1.252,90.0) (2.2,90.0)
+    };
+    \addlegendentry{$m = 35\text{ kg}$ ($t_{90} = 1{,}25\text{ s}$)}
+
+    \addplot[very thick, red!80!black] coordinates {
+      (0,0) (0.2,1.7) (0.4,6.7) (0.6,15.2) (0.8,26.9) (1.0,42.10) (1.2,58.8) (1.4,75.4) (1.575,90.0) (2.2,90.0)
+    };
+    \addlegendentry{$m = 50\text{ kg}$ ($t_{90} = 1{,}58\text{ s}$)}
+
+    \draw[dashed, gray!80!black] (axis cs:1.0,0) -- (axis cs:1.0,98) node[pos=0.14, right, font=\scriptsize] {$t_d = 1{,}0\text{ s}$};
+  \end{axis}
+
+  % Panel (b): Variasi Parameter Kedua Jarak Antar-Engsel h_e
+  \begin{axis}[
+    at={(plotRotA.east)},
+    anchor=west,
+    xshift=1.3cm,
+    width=0.47\fulllength,
+    height=6.2cm,
+    title={\textbf{(b)} Pengaruh Massa $m$ \& Jarak Engsel $h_e$ pada $R$},
+    xlabel={Massa daun pintu $m$ ($\text{kg}$)},
+    ylabel={Resultan gaya per engsel $R$ ($\text{N}$)},
+    xmin=5, xmax=50,
+    ymin=20, ymax=330,
+    grid=both,
+    grid style={dashed, gray!30},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.9},
+    label style={font=\footnotesize},
+    tick label style={font=\scriptsize},
+    title style={font=\footnotesize}
+  ]
+    \addplot[domain=5:50, samples=10, mark=triangle*, very thick, red!80!black] {6.28146*x};
+    \addlegendentry{$h_e = 1{,}00\text{ m}$ ($6{,}281\text{ N/kg}$)}
+
+    \addplot[domain=5:50, samples=10, mark=*, very thick, blue!80!black] {5.55900*x};
+    \addlegendentry{$h_e = 1{,}50\text{ m}$ ($5{,}559\text{ N/kg}$, Acuan)}
+
+    \addplot[domain=5:50, samples=10, mark=square*, very thick, green!55!black] {5.36765*x};
+    \addlegendentry{$h_e = 1{,}80\text{ m}$ ($5{,}368\text{ N/kg}$)}
+  \end{axis}
+\end{tikzpicture}
+\end{adjustwidth}
+\caption{Analisis komparatif multi-parameter: (\textbf{a}) pelambatan kurva posisi sudut pintu $\theta(t)$ akibat kenaikan momen inersia ($I_z \propto m$) dengan garis putus-putus menandai akhir pemberian gaya dorong pada $t_d = 1{,}00\text{ s}$; (\textbf{b}) pengaruh terkontrol jarak pemasangan antar-engsel $h_e \in \{1{,}00;\, 1{,}50;\, 1{,}80\}\text{ m}$ dalam menurunkan gradien beban resultan per engsel sepanjang rentang massa $5\text{--}50\text{ kg}$.\label{fig:komparasi_multi_rotasi}}
+\end{figure}
+
+\begin{table}[H]
+\caption{Matriks kuantitatif hasil eksperimen numerik variasi massa pintu ($m$) dan jarak vertikal antar-engsel ($h_e$) pada lebar pintu $b = 0{,}80\text{ m}$ dan gaya dorong $F_d = 20{,}0\text{ N}$ ($t_d = 1{,}00\text{ s}$).\label{tab:hasil_eksperimen_rotasi}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{CCCCCCC}
+\toprule
+\textbf{Massa Pintu $m$ ($\text{kg}$)} & \textbf{Jarak Engsel $h_e$ ($\text{m}$)} & \textbf{Inersia $I_z$ ($\text{kg}\cdot\text{m}^2$)} & \textbf{Waktu Bukaan $90^\circ$ ($\text{s}$)} & \textbf{Gaya Vertikal $F_y$ ($\text{N}$)} & \textbf{Gaya Horizontal $F_x$ ($\text{N}$)} & \textbf{Resultan Engsel $R$ ($\text{N}$)} \\
+\midrule
+$30{,}0$ & $1{,}00$ & $6{,}4000$  & $1{,}14$ & $147{,}15$ & $117{,}72$ & $188{,}44$ \\
+$35{,}0$ & $1{,}00$ & $7{,}4667$  & $1{,}25$ & $171{,}68$ & $137{,}34$ & $219{,}85$ \\
+$50{,}0$ & $1{,}00$ & $10{,}6667$ & $1{,}58$ & $245{,}25$ & $196{,}20$ & $314{,}07$ \\
+\midrule
+$30{,}0$ & $1{,}50$ & $6{,}4000$  & $1{,}14$ & $147{,}15$ & $78{,}48$  & $166{,}77$ \\
+$35{,}0$ & $1{,}50$ & $7{,}4667$  & $1{,}25$ & $171{,}68$ & $91{,}56$  & $194{,}57$ \\
+$50{,}0$ & $1{,}50$ & $10{,}6667$ & $1{,}58$ & $245{,}25$ & $130{,}80$ & $277{,}95$ \\
+\midrule
+$30{,}0$ & $1{,}80$ & $6{,}4000$  & $1{,}14$ & $147{,}15$ & $65{,}40$  & $161{,}03$ \\
+$35{,}0$ & $1{,}80$ & $7{,}4667$  & $1{,}25$ & $171{,}68$ & $76{,}30$  & $187{,}87$ \\
+$50{,}0$ & $1{,}80$ & $10{,}6667$ & $1{,}58$ & $245{,}25$ & $109{,}00$ & $268{,}38$ \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Pembahasan}
+
+\subsection{Interpretasi Fisis Tren Dinamika-Struktural dan Rekomendasi Teknis}
+
+Data simulasi pada Gambar~\ref{fig:rotasi_30}--\ref{fig:komparasi_multi_rotasi} dan Tabel~\ref{tab:hasil_eksperimen_rotasi} menunjukkan keterkaitan fisis yang kontras antara aspek kinematika bukaan dan ketahanan struktural tumpuan engsel. Pada aspek dinamika rotasi, peningkatan massa pintu dari $30\text{ kg}$ ke $50\text{ kg}$ ($+66{,}7\%$) menaikkan momen inersia $I_z$ dengan proporsi yang sama ($6{,}40 \to 10{,}67\text{ kg}\cdot\text{m}^2$), sehingga percepatan sudut awal turun berbanding terbalik ($\alpha_0 \propto m^{-1}$) dari $2{,}46\text{ rad/s}^2$ menjadi $1{,}48\text{ rad/s}^2$. Pada $t = 1{,}00\text{ s}$ ketika gaya dorong $20\text{ N}$ dihentikan, pintu $30\text{ kg}$ telah menempuh sudut $70{,}0^\circ$ dengan energi kinetik rotasi $K_{\text{rot}} = \frac{1}{2}I_z \omega^2 = \frac{1}{2}(6{,}40)(2{,}432)^2 = 18{,}93\text{ J}$, sedangkan pintu $50\text{ kg}$ baru membuka $42{,}1^\circ$ dengan energi kinetik $K_{\text{rot}} = \frac{1}{2}(10{,}67)(1{,}466)^2 = 11{,}47\text{ J}$. Pada fase meluncur bebas ($t > 1{,}00\text{ s}$), grafik percepatan sudut memperlihatkan lompatan negatif kecil ke nilai perlambatan $\alpha(1^+) = -0{,}096\text{ rad/s}^2$ ($30\text{ kg}$) hingga $-0{,}044\text{ rad/s}^2$ ($50\text{ kg}$) akibat torsi gesek bantalan $\tau_f$ dan redaman $c\omega$ sebelum berhenti mendadak pada penahan $90^\circ$.
+
+Pada aspek struktural engsel, meskipun komponen geser vertikal $F_y = mg/2$ tidak dipengaruhi oleh posisi pemasangan engsel, komponen gaya cabut horizontal $F_x = mgb/(2h_e)$ sangat sensitif terhadap jarak vertikal antar-engsel $h_e$. Pada jarak engsel sempit $h_e = 1{,}00\text{ m}$ dengan massa pintu $50\text{ kg}$, sekrup engsel atas harus menahan tarikan cabut terus-menerus sebesar $F_x = 196{,}20\text{ N}$ (setara beban gantung $20\text{ kg}$ yang menarik kepala sekrup keluar dari serat kayu kusen), sehingga resultan gaya per engsel mencapai $314{,}07\text{ N}$. Dengan memperlebar jarak pemasangan engsel ke $h_e = 1{,}50\text{ m}$ dan $1{,}80\text{ m}$, gaya cabut $F_x$ turun drastis masing-masing sebesar $33{,}3\%$ ($130{,}80\text{ N}$) dan $44{,}4\%$ ($109{,}00\text{ N}$). Hasil ini mengonfirmasi kesimpulan analisis elemen hingga Zhou dkk.~\cite{zhou2012} bahwa pemaksimalan jarak tumpuan engsel atas-bawah efektif menekan tegangan tarik lokal pada sambungan sekrup-kayu dan mencegah kemiringan ujung pintu (\textit{door sagging}).
+
+Berdasarkan temuan kuantitatif tersebut, direkomendasikan pedoman rekayasa terukur berikut:
+\begin{enumerate}
+    \item \textbf{Pemilihan Kelas Engsel Berdasarkan Massa}: Untuk pintu kayu bermassa $m \le 35\text{ kg}$ ($R \le 194{,}6\text{ N}$), konfigurasi dua engsel kupu-kupu baja tahan karat standar BS EN 1935 \textbf{Grade 7} (kapasitas uji $40\text{ kg}$) sudah memadai. Namun, untuk pintu kayu solid berat $m = 40\text{--}50\text{ kg}$ ($R = 222{,}4\text{--}278{,}0\text{ N}$ per engsel), wajib digunakan engsel bantalan bola (\textit{ball-bearing hinge}) \textbf{BS EN 1935 Grade 10 atau Grade 11} (kapasitas $60\text{--}80\text{ kg}$) atau penambahan engsel ketiga di dekat engsel atas guna membagi beban tarik cabut sekrup $F_{x,\text{atas}}$ \cite{en1935,zhou2012}.
+    \item \textbf{Optimasi Geometri Pemasangan dan Peredam Benturan}: Untuk pintu setinggi standar $2{,}00\text{--}2{,}10\text{ m}$, jarak vertikal antar-engsel direkomendasikan pada \textbf{$h_e \ge 1{,}60\text{--}1{,}80\text{ m}$} (jarak tepi atas $15\text{ cm}$ dan tepi bawah $20\text{--}25\text{ cm}$) untuk memangkas gaya cabut sekrup di bawah $115\text{ N}$, serta dilengkapi penutup pintu hidrolik (\textit{hydraulic door closer}) agar energi kinetik rotasi $11{,}5\text{--}18{,}9\text{ J}$ tidak menimbulkan beban impak merusak pada sudut $90^\circ$.
+\end{enumerate}
+
+\subsection{Kaitan Instrumentasi: Pemilihan Sensor, Rantai Pengukuran, dan Batas Penerapan}
+
+Verifikasi eksperimental pada bangku uji ketahanan engsel pintu (\textit{hinge test rig}) memerlukan sistem instrumentasi yang sanggup mengukur gaya reaksi dua sumbu ($F_x$ dan $F_y$) pada dudukan engsel sekaligus posisi serta kecepatan sudut ($\theta, \omega$) pada poros putar secara sinkron \cite{morris2021}. Rantai pengukuran yang dirancang ditampilkan pada Gambar~\ref{fig:rantai_instrumentasi_rotasi} dan rincian karakteristik metrologinya disajikan pada Tabel~\ref{tab:sensor_rotasi}.
+
+\begin{figure}[H]
+\begin{adjustwidth}{-\extralength}{0cm}
+\centering
+\begin{tikzpicture}[
+  node distance=0.45cm,
+  >=Latex,
+  box/.style={rectangle, rounded corners=3pt, draw=blue!75!black, thick, fill=blue!5, align=center, minimum height=1.25cm, font=\scriptsize},
+  phys/.style={rectangle, rounded corners=3pt, draw=orange!80!black, thick, fill=orange!10, align=center, minimum height=1.25cm, font=\scriptsize\bfseries}
+]
+  \node[phys, text width=2.3cm] (r1) {Besaran Fisis\\$F_x, F_y\,[\text{N}]$\\$\theta(t)\,[\text{rad}]$\\$\omega(t)\,[\text{rad/s}]$};
+  \node[box, right=of r1, text width=2.8cm] (r2) {Elemen Pengindera\\\textit{Bi-axial Load Cell}\\(\textit{Strain Gauge} $350\,\Omega$)\\\textit{Rotary Encoder} Optik};
+  \node[box, right=of r2, text width=2.8cm] (r3) {Pengkondisi Sinyal\\Jembatan Penuh $5\text{ V}$\\Penguat INA125 ($G=500$)\\Dekoder Kuadratur $4\times$};
+  \node[box, right=of r3, text width=2.4cm] (r4) {Akuisisi Digital\\ADC 16-bit ($F_x, F_y$)\\Pencacah Pulsa 32-bit\\$f_s = 200\text{ Hz}$};
+  \node[box, right=of r4, text width=2.6cm] (r5) {Pemrosesan Data\\Kalibrasi Matriks Silang\\Keluaran SI Terukur:\\$R\,[\text{N}], \theta\,[{}^\circ], \omega\,[\text{rad/s}]$};
+
+  \draw[->, thick] (r1) -- (r2);
+  \draw[->, thick] (r2) -- (r3);
+  \draw[->, thick] (r3) -- (r4);
+  \draw[->, thick] (r4) -- (r5);
+\end{tikzpicture}
+\end{adjustwidth}
+\caption{Diagram blok rantai pengukuran instrumentasi untuk pemantauan simultan gaya reaksi dua sumbu pada pelat engsel dan kinematika sudut bukaan pintu.\label{fig:rantai_instrumentasi_rotasi}}
+\end{figure}
+
+\begin{table}[H]
+\caption{Spesifikasi sensor, konversi sinyal, resolusi sistem, sumber bias pengukuran, dan batas penerapan pada bangku uji engsel pintu.\label{tab:sensor_rotasi}}
+\begin{adjustwidth}{-\extralength}{0cm}
+\begin{tabularx}{\fulllength}{lCCCl}
+\toprule
+\textbf{Besaran Ukur (Satuan)} & \textbf{Jenis Sensor \& Rentang} & \textbf{Alur Sinyal \& Resolusi} & \textbf{Sumber Bias / Ketidakpastian} & \textbf{Batas Penerapan Realistis} \\
+\midrule
+Gaya reaksi vertikal $F_y$ \& horizontal $F_x$ ($\text{N}$) & \textit{Bi-axial shear/tension load cell} berbasis jembatan \textit{strain gauge} penuh ($0\text{--}500\text{ N}$ per sumbu) & Sensitivitas $2{,}0\text{ mV/V}$ ($V_{\text{eks}}=5\text{ V} \to 10\text{ mV FS}$); penguatan $G=500 \to 5\text{ V}$; ADC 16-bit: resolusi $0{,}0076\text{ N/LSB}$ & Kopling silang antar-sumbu (\textit{cross-axis sensitivity} $\pm 1{,}5\%$), rangkak mekanis (\textit{creep} $\pm 0{,}05\%\text{ FS}$), \& pergeseran titik nol akibat suhu & Penyisipan blok \textit{load cell} setebal $15\text{--}25\text{ mm}$ di balik pelat engsel memerlukan takikan khusus pada kusen uji agar geometri lengan momen $b/2$ tidak bergeser \\
+\midrule
+Posisi sudut bukaan $\theta(t)$ (derajat / $\text{rad}$) & \textit{Incremental optical rotary encoder} koaksial ($2.500\text{ PPR}$) & Sinyal pulsa saluran A/B kuadratur $4\times$ ($10.000\text{ cacah/putaran}$); resolusi sudut $\Delta\theta = 0{,}036^\circ$ ($6{,}28 \times 10^{-4}\text{ rad}$) & Eksentrisitas kopling poros pin engsel \& kehilangan referensi mutlak jika catu daya terputus tanpa kanal indeks Z & Memerlukan kopling fleksibel (\textit{bellows coupling}) agar beban aksial pintu $245\text{ N}$ tidak menumpu langsung dan merusak bantalan mikro enkoder \\
+\midrule
+Kecepatan \& percepatan sudut $\omega, \alpha$ ($\text{rad/s}, \text{rad/s}^2$) & Penurunan waktu diskrit pulsa enkoder (atau pelengkap giroskop MEMS $\pm 250^\circ/\text{s}$) & Pencuplikan $f_s = 200\text{ Hz}$ ($\Delta t = 5\text{ ms}$); resolusi kecepatan dasar $0{,}126\text{ rad/s}$ sebelum penapisan & Kuantisasi cacah pulsa memperkuat derau tajam pada turunan kedua $\alpha \approx \Delta^2\theta / \Delta t^2$ serta \textit{bias drift} giroskop & Wajib menerapkan tapis Savitzky--Golay atau Butterworth lolos-rendah ($f_c = 15\text{ Hz}$); puncak kejut benturan pada $\theta = 90^\circ$ melampaui pita ukur kuasistatik \\
+\bottomrule
+\end{tabularx}
+\end{adjustwidth}
+\end{table}
+
+Penentuan kapasitas \textit{load cell} sebesar $500\text{ N}$ per sumbu didasarkan pada beban maksimum hasil simulasi pintu $50\text{ kg}$ pada jarak engsel tersempit ($F_y = 245{,}25\text{ N}$, $F_x = 196{,}20\text{ N}$, $R = 314{,}07\text{ N}$), sehingga sensor bekerja aman di sekitar $40\text{--}63\%$ kapasitas nominal tanpa risiko deformasi plastis bahkan ketika ditambah beban sentripetal dinamik. Tantangan metrologi terpenting pada pengukuran gaya engsel adalah \textbf{sensitivitas silang (\textit{cross-axis crosstalk})}: karena engsel memikul gaya geser vertikal $F_y$ yang jauh lebih besar bersama gaya tarik $F_x$ secara simultan, bocoran kopling silang $1{,}5\%$ dari $F_y = 245{,}25\text{ N}$ dapat menimbulkan bias semu sebesar $\pm 3{,}68\text{ N}$ pada pembacaan kanal $F_x$ ($2{,}8\%$ dari nilai $130{,}80\text{ N}$). Bias tersebut harus dikoreksi menggunakan matriks kalibrasi sensitivitas $2\times 2$ sebelum pengambilan data. Selain itu, wajib dilakukan prosedur \textit{tare} (penolan awal) tanpa beban daun pintu guna mengeliminasi tegangan pratekan awal sekrup pengikat pelat sensor.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Kesimpulan}
+
+Berdasarkan perumusan model mekanika benda tegar, verifikasi solusi analitik, serta eksperimen simulasi numerik Python pada sistem pintu kayu dua engsel, ditarik tiga kesimpulan utama:
+\begin{enumerate}
+    \item Kenaikan massa pintu kayu dari $30{,}0\text{ kg}$, $35{,}0\text{ kg}$, hingga $50{,}0\text{ kg}$ pada lebar daun pintu $0{,}80\text{ m}$ meningkatkan momen inersia tepi secara proporsional dari $6{,}40\text{ kg}\cdot\text{m}^2$ menjadi $7{,}47\text{ kg}\cdot\text{m}^2$ dan $10{,}67\text{ kg}\cdot\text{m}^2$. Akibatnya, di bawah gaya dorong $20{,}0\text{ N}$ selama $1{,}00\text{ s}$, percepatan sudut awal turun dari $2{,}46\text{ rad/s}^2$ menjadi $1{,}48\text{ rad/s}^2$ dan waktu tempuh bukaan penuh $90^\circ$ melambat sebesar $37{,}7\%$ dari $1{,}14\text{ s}$ menjadi $1{,}58\text{ s}$.
+    \item Beban resultan per engsel meningkat secara linier murni terhadap massa pintu dengan konstanta proporsionalitas $5{,}559\text{ N/kg}$ pada jarak engsel acuan $1{,}50\text{ m}$, menghasilkan beban $166{,}77\text{ N}$ ($30\text{ kg}$), $194{,}57\text{ N}$ ($35\text{ kg}$), dan $277{,}95\text{ N}$ ($50\text{ kg}$). Memperbesar jarak vertikal antar-engsel dari $1{,}00\text{ m}$ ke $1{,}80\text{ m}$ terbukti sangat efektif memangkas gaya cabut horizontal pada sekrup engsel atas sebesar $44{,}4\%$ (dari $196{,}20\text{ N}$ menjadi $109{,}00\text{ N}$ pada pintu $50\text{ kg}$).
+    \item Pemantauan eksperimental sistem engsel pintu membutuhkan kombinasi \textit{bi-axial strain-gauge load cell} berkapasitas $500\text{ N}$ (resolusi $0{,}0076\text{ N}$ pada ADC 16-bit dengan kalibrasi matriks kopling silang) serta \textit{incremental optical rotary encoder} koaksial berkopling fleksibel ($0{,}036^\circ/\text{cacah}$) yang dilengkapi penapisan digital lolos-rendah $15\text{ Hz}$.
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\vspace{6pt}
+
+\authorcontributions{Konseptualisasi, M.R.D. dan S.A.; metodologi dan penurunan model dinamika rotasi, M.R.D. dan S.A.; pemrograman dan simulasi Python, M.R.D. (NRP 2042261008) dan S.A. (NRP 2042261018); verifikasi konvergensi ODE dan batas validasi, S.A.; analisis eksperimen multi-parameter dan rantai instrumentasi, M.R.D.; penyusunan draf asli, M.R.D. dan S.A.; peninjauan dan penyuntingan akhir, M.R.D. dan S.A. Kedua penulis memahami seluruh alur pemodelan serta kode simulasi dan menyetujui versi akhir laporan ini.}
+
+\funding{Penelitian tugas besar ini tidak menerima pendanaan eksternal.}
+
+\dataavailability{Kode sumber lengkap Python (\texttt{simulasi\_rotasi\_engsel\_pintu.py}), berkas panduan keterulangan (\texttt{README.md}), data hasil simulasi (\texttt{.csv}), dan grafik keluaran tersedia pada repositori proyek penulis serta diringkas dalam Lampiran~\ref{app:kode_rotasi}.}
+
+\acknowledgments{Penulis menyampaikan apresiasi kepada Dosen Pengampu Mata Kuliah Fisika Terapan di Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember (ITS) atas arahan dan landasan materi Modul Dinamika Rotasi. Selama penyiapan naskah ini, penulis memanfaatkan perangkat pemformatan LaTeX dan asisten AI generatif untuk penataan tata letak dokumen MDPI; seluruh model fisika, kode simulasi, verifikasi perhitungan, dan kesimpulan ilmiah telah diperiksa serta menjadi tanggung jawab penuh penulis.}
+
+\conflictsofinterest{Para penulis menyatakan tidak terdapat konflik kepentingan.}
+
+\abbreviations{Daftar Singkatan}{%
+Singkatan berikut digunakan dalam naskah ini:\\
+
+\noindent
+\begin{tabular}{@{}ll}
+ADC & \textit{Analog-to-Digital Converter} (Pengubah Analog-ke-Digital)\\
+BS EN & \textit{British Standard / European Norm}\\
+FBD & \textit{Free Body Diagram} (Diagram Benda Bebas)\\
+FEA & \textit{Finite Element Analysis} (Analisis Elemen Hingga)\\
+FS & \textit{Full Scale} (Skala Penuh Sensor)\\
+ITS & Institut Teknologi Sepuluh Nopember\\
+MEMS & \textit{Micro-Electro-Mechanical Systems}\\
+ODE & \textit{Ordinary Differential Equation} (Persamaan Diferensial Biasa)\\
+PM & Pusat Massa (\textit{Center of Mass})\\
+PPR & \textit{Pulses Per Revolution} (Pulsa per Putaran)
+\end{tabular}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\appendixstart
+\appendix
+\section[\appendixname~\thesection]{Struktur Program Python dan Panduan Reproduksi (\texttt{README})}\label{app:kode_rotasi}
+
+Seluruh perhitungan numerik dan grafik perbandingan pada laporan ini dapat dihasilkan ulang dari awal menggunakan berkas \texttt{simulasi\_rotasi\_engsel\_pintu.py} pada lingkungan Python $\ge 3.10$ dengan langkah-langkah berikut:
+
+\noindent\rule{\columnwidth}{0.8pt}
+{\footnotesize\ttfamily\raggedright
+\# 1. Instalasi pustaka ilmiah yang dibutuhkan\\
+pip install numpy matplotlib\\[4pt]
+\# 2. Eksekusi skrip utama untuk menjalankan verifikasi konvergensi dt dan ekspor hasil\\
+python simulasi\_rotasi\_engsel\_pintu.py\\[4pt]
+\# 3. Modifikasi parameter eksperimen: ubah atribut pada @dataclass ParameterPintu\\
+\# \ \ \ (lebar\_pintu, jarak\_antar\_engsel, gaya\_dorong, durasi\_dorong, torsi\_gesek,\\
+\# \ \ \ redaman\_viskos, langkah\_waktu) di baris 21--33 untuk menguji konfigurasi pintu baru.
+\par}
+\noindent\rule{\columnwidth}{0.8pt}
+
+Program secara otomatis mencetak hasil uji konvergensi langkah waktu $\Delta t \in \{0{,}100;\, 0{,}050;\, 0{,}010;\, 0{,}001\}\text{ s}$ sesuai Tabel~\ref{tab:konvergensi_rotasi} dan menyimpan berkas \texttt{keluaran\_simulasi/hasil\_eksperimen\_engsel\_pintu.csv} beserta grafik \texttt{keluaran\_simulasi/komparasi\_rotasi\_dan\_engsel.png}.
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{adjustwidth}{-\extralength}{0cm}
+\reftitle{Daftar Pustaka}
+
+\isAPAandChicago{}{%
+\begin{thebibliography}{999}
+
+\bibitem[Radhy(2026)]{radhy2026}
+Radhy, A.
+\newblock {\em Modul Fisika Terapan --- Part 1: Dinamika Rotasi}, Edisi 1.0; Departemen Teknik Instrumentasi, Fakultas Vokasi, Institut Teknologi Sepuluh Nopember (ITS): Surabaya, Indonesia, 2026; pp. 12--51.
+
+\bibitem[Zhou et~al.(2012)]{zhou2012}
+Zhou, J.; Hu, C.; Hu, S.; Yun, H.; Jiang, G.
+\newblock Optimization of Hinge Configuration of Furniture Doors Using Finite Element Analysis.
+\newblock {\em BioResources} {\bf 2012}, {\em 7}, 5809--5816.
+
+\bibitem[Meriam et~al.(2020)]{meriam2020}
+Meriam, J.L.; Kraige, L.G.; Bolton, J.N.
+\newblock {\em Engineering Mechanics: Statics and Dynamics}, 9th ed.; John Wiley \& Sons: Hoboken, NJ, USA, 2020; pp. 185--214, 412--450.
+
+\bibitem[Halliday et~al.(2018)]{halliday2018}
+Halliday, D.; Resnick, R.; Walker, J.
+\newblock {\em Fundamentals of Physics}, 11th ed.; John Wiley \& Sons: Hoboken, NJ, USA, 2018; pp. 257--294.
+
+\bibitem[CEN(2002)]{en1935}
+European Committee for Standardization.
+\newblock {\em BS EN 1935:2002 Building Hardware---Single-Axis Hinges---Requirements and Test Methods}; CEN: Brussels, Belgium, 2002.
+
+\bibitem[Morris and Langari(2021)]{morris2021}
+Morris, A.S.; Langari, R.
+\newblock {\em Measurement and Instrumentation: Theory and Application}, 3rd ed.; Academic Press: London, UK, 2021; pp. 341--378.
+
+\end{thebibliography}
+}
+
+\PublishersNote{}
+\end{adjustwidth}
+\end{document}
