@@ -1,4 +1,4 @@
-# Paper 2 — Dinamika Rotasi: Pengaruh Berat Pintu terhadap Engsel Pintu
+# Paper 1 — Dinamika Rotasi: Pengaruh Berat Pintu terhadap Engsel Pintu
 
 **Judul Laporan:** Analisis Pengaruh Variasi Massa Pintu Kayu terhadap Kinematika Gerak Rotasi dan Distribusi Gaya Reaksi pada Tumpuan Dua Engsel Berbasis Simulasi Python  
 **Penulis:**
@@ -19,7 +19,7 @@
 
 ---
 
-## 3. Cara Menjalankan Ulang Simulasi Python (Kriteria C — Keterulangan Hasil)
+## 2. Cara Menjalankan Ulang Simulasi Python (Kriteria C — Keterulangan Hasil)
 Prasyarat: Python $\ge 3.10$ beserta pustaka `numpy` dan `matplotlib`.
 
 ```bash
